@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BuildingElement, WorkStep } from '../types';
 import { materials, categoryLabels, categoryColors } from '../data';
+import { useCurrency, currencies } from '../context/CurrencyContext';
 
 interface CostEstimatorProps {
   buildingElements: BuildingElement[];
@@ -8,6 +9,7 @@ interface CostEstimatorProps {
 }
 
 export const CostEstimator: React.FC<CostEstimatorProps> = ({ buildingElements, workSteps }) => {
+  const { formatPrice, currency, setCurrency } = useCurrency();
   const [viewMode, setViewMode] = useState<'summary' | 'detail' | 'materials'>('summary');
   const [surfaceArea, setSurfaceArea] = useState(100);
   const [floors, setFloors] = useState(1);
@@ -158,8 +160,29 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ buildingElements, 
     <div className="p-4 space-y-6">
       {/* Header */}
       <div className="bg-gradient-to-r from-purple-600 to-pink-600 rounded-2xl p-6 text-white">
-        <h2 className="text-2xl font-bold mb-2">💰 Estimateur de coûts</h2>
-        <p className="text-purple-100">Estimation détaillée pour votre projet</p>
+        <div className="flex items-start justify-between">
+          <div>
+            <h2 className="text-2xl font-bold mb-2">💰 Estimateur de coûts</h2>
+            <p className="text-purple-100">Estimation détaillée pour votre projet</p>
+          </div>
+          {/* Quick Currency Switcher */}
+          <div className="flex flex-wrap gap-1.5">
+            {currencies.map((cur) => (
+              <button
+                key={cur.code}
+                onClick={() => setCurrency(cur)}
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                  currency.code === cur.code
+                    ? 'bg-white text-purple-700 shadow-md'
+                    : 'bg-white/20 text-white hover:bg-white/30'
+                }`}
+                title={cur.label}
+              >
+                {cur.flag} {cur.symbol}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Parameters */}
@@ -213,10 +236,10 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ buildingElements, 
           <div>
             <p className="text-sm text-gray-500">Coût total estimé du projet</p>
             <p className="text-4xl font-bold text-indigo-600">
-              {Math.round(grandTotal).toLocaleString('fr-FR')} €
+              {formatPrice(grandTotal)}
             </p>
             <p className="text-sm text-gray-400 mt-1">
-              Soit environ {Math.round(grandTotal / totalArea).toLocaleString('fr-FR')} €/m²
+              Soit environ {formatPrice(grandTotal / totalArea)}/m²
             </p>
           </div>
           <div className="flex gap-2">
@@ -277,7 +300,7 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ buildingElements, 
                       <span className="w-3 h-3 rounded-full" style={{ backgroundColor: categoryColors[key] }} />
                       <span className="text-sm text-gray-600">{label}</span>
                     </div>
-                    <span className="font-medium text-gray-800">{catCost.toLocaleString('fr-FR')} €</span>
+                    <span className="font-medium text-gray-800">{formatPrice(catCost)}</span>
                   </div>
                 );
               })}
@@ -314,12 +337,12 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ buildingElements, 
                       </span>
                     </td>
                     <td className="py-2 px-3 text-right text-gray-600">{step.duration} jours</td>
-                    <td className="py-2 px-3 text-right font-medium">{step.cost.toLocaleString('fr-FR')} €</td>
+                    <td className="py-2 px-3 text-right font-medium">{formatPrice(step.cost)}</td>
                   </tr>
                 ))}
                 <tr className="bg-indigo-50 font-bold">
                   <td className="py-3 px-3" colSpan={3}>Total des étapes</td>
-                  <td className="py-3 px-3 text-right text-indigo-700">{workStepsCost.toLocaleString('fr-FR')} €</td>
+                  <td className="py-3 px-3 text-right text-indigo-700">{formatPrice(workStepsCost)}</td>
                 </tr>
               </tbody>
             </table>
@@ -349,12 +372,12 @@ export const CostEstimator: React.FC<CostEstimatorProps> = ({ buildingElements, 
                     </td>
                     <td className="py-2 px-3 text-right text-gray-600">{mat.quantity} {mat.unit}</td>
                     <td className="py-2 px-3 text-right text-gray-600">{mat.price} €/{mat.unit}</td>
-                    <td className="py-2 px-3 text-right font-medium">{mat.total.toLocaleString('fr-FR')} €</td>
+                    <td className="py-2 px-3 text-right font-medium">{formatPrice(mat.total)}</td>
                   </tr>
                 ))}
                 <tr className="bg-green-50 font-bold">
                   <td className="py-3 px-3" colSpan={3}>Total matériaux</td>
-                  <td className="py-3 px-3 text-right text-green-700">{totalMaterialCost.toLocaleString('fr-FR')} €</td>
+                  <td className="py-3 px-3 text-right text-green-700">{formatPrice(totalMaterialCost)}</td>
                 </tr>
               </tbody>
             </table>
@@ -385,12 +408,13 @@ interface CostBarProps {
 }
 
 const CostBar: React.FC<CostBarProps> = ({ label, value, total, color }) => {
+  const { formatPrice } = useCurrency();
   const percentage = total > 0 ? (value / total) * 100 : 0;
   return (
     <div>
       <div className="flex justify-between text-sm mb-1">
         <span className="text-gray-600">{label}</span>
-        <span className="font-medium">{Math.round(value).toLocaleString('fr-FR')} € ({percentage.toFixed(0)}%)</span>
+        <span className="font-medium">{formatPrice(value)} ({percentage.toFixed(0)}%)</span>
       </div>
       <div className="w-full bg-gray-100 rounded-full h-3">
         <div

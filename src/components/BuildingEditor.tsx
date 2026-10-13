@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback } from 'react';
 import { BuildingElement } from '../types';
 import { roomPresets } from '../data';
+import { BuildingView3D } from './BuildingView3D';
 
 interface BuildingEditorProps {
   elements: BuildingElement[];
@@ -13,6 +14,7 @@ export const BuildingEditor: React.FC<BuildingEditorProps> = ({ elements, onUpda
   const [dragStart, setDragStart] = useState<{ x: number; y: number } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [viewMode, setViewMode] = useState<'2d' | '3d'>('2d');
   const svgRef = useRef<SVGSVGElement>(null);
 
   const GRID_SIZE = 20;
@@ -197,13 +199,39 @@ export const BuildingEditor: React.FC<BuildingEditorProps> = ({ elements, onUpda
       </div>
 
       {/* Canvas */}
-      <div className="flex-1 bg-white rounded-xl shadow-sm border overflow-hidden">
+      <div className="flex-1 bg-white rounded-xl shadow-sm border overflow-hidden flex flex-col">
         <div className="bg-gray-50 px-4 py-2 border-b flex items-center justify-between">
           <span className="text-sm font-medium text-gray-600">
-            📐 Plan du bâtiment — Glissez pour créer des pièces, déplacez les éléments
+            {viewMode === '2d' ? '📐 Plan 2D' : '🏗️ Vue 3D'} — {viewMode === '2d' ? 'Glissez pour créer des pièces' : 'Glissez pour tourner la vue'}
           </span>
-          <span className="text-xs text-gray-400">{elements.length} élément{elements.length > 1 ? 's' : ''}</span>
+          <div className="flex items-center gap-2">
+            {/* 2D/3D Toggle */}
+            <div className="flex bg-white rounded-lg border shadow-sm overflow-hidden">
+              <button
+                onClick={() => setViewMode('2d')}
+                className={`px-3 py-1.5 text-xs font-medium transition-all ${
+                  viewMode === '2d'
+                    ? 'bg-indigo-600 text-white'
+                    : 'text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                📐 2D
+              </button>
+              <button
+                onClick={() => setViewMode('3d')}
+                className={`px-3 py-1.5 text-xs font-medium transition-all ${
+                  viewMode === '3d'
+                    ? 'bg-indigo-600 text-white'
+                    : 'text-gray-600 hover:bg-gray-50'
+                }`}
+              >
+                🏗️ 3D
+              </button>
+            </div>
+            <span className="text-xs text-gray-400">{elements.length} élément{elements.length > 1 ? 's' : ''}</span>
+          </div>
         </div>
+        {viewMode === '2d' ? (
         <svg
           ref={svgRef}
           width="100%"
@@ -340,6 +368,15 @@ export const BuildingEditor: React.FC<BuildingEditorProps> = ({ elements, onUpda
             />
           )}
         </svg>
+        ) : (
+          <div className="flex-1 min-h-[500px]">
+            <BuildingView3D
+              elements={elements}
+              onElementSelect={(id) => setSelectedElement(id)}
+              selectedElement={selectedElement}
+            />
+          </div>
+        )}
       </div>
 
       {/* Right Panel - Properties */}

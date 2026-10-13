@@ -1,5 +1,6 @@
 import React from 'react';
 import { Project } from '../types';
+import { useCurrency } from '../context/CurrencyContext';
 
 interface DashboardProps {
   project: Project;
@@ -7,6 +8,7 @@ interface DashboardProps {
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ project, onNavigate }) => {
+  const { formatPrice } = useCurrency();
   const totalBuildingElements = project.buildingElements.length;
   const totalEnvironmentElements = project.environmentElements.length;
   const totalWorkSteps = project.workSteps.length;
@@ -61,7 +63,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ project, onNavigate }) => 
         <StatCard
           icon="💰"
           title="Budget estimé"
-          value={`${totalCost.toLocaleString('fr-FR')} €`}
+          value={formatPrice(totalCost)}
           subtitle="coût total estimé"
           color="bg-purple-50 border-purple-200"
           onClick={() => onNavigate('costs')}

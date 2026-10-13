@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { WorkStep } from '../types';
 import { defaultWorkSteps, categoryLabels, categoryColors } from '../data';
+import { useCurrency } from '../context/CurrencyContext';
 
 interface WorkPlannerProps {
   steps: WorkStep[];
@@ -8,6 +9,7 @@ interface WorkPlannerProps {
 }
 
 export const WorkPlanner: React.FC<WorkPlannerProps> = ({ steps, onUpdate }) => {
+  const { formatPrice, currency } = useCurrency();
   const [selectedStep, setSelectedStep] = useState<string | null>(null);
   const [filterCategory, setFilterCategory] = useState<string>('all');
   const [showAddModal, setShowAddModal] = useState(false);
@@ -93,7 +95,7 @@ export const WorkPlanner: React.FC<WorkPlannerProps> = ({ steps, onUpdate }) => 
             </div>
             <div className="flex justify-between items-center">
               <span className="text-sm text-gray-500">Budget total</span>
-              <span className="font-bold text-green-600">{totalCost.toLocaleString('fr-FR')} €</span>
+              <span className="font-bold text-green-600">{formatPrice(totalCost)}</span>
             </div>
             <div className="flex justify-between items-center">
               <span className="text-sm text-gray-500">Progression</span>
@@ -189,7 +191,7 @@ export const WorkPlanner: React.FC<WorkPlannerProps> = ({ steps, onUpdate }) => 
             </div>
             <div className="mt-3 flex items-center gap-4 text-xs text-gray-500">
               <span>📅 {step.duration} jours</span>
-              <span>💰 {step.cost.toLocaleString('fr-FR')} €</span>
+              <span>💰 {formatPrice(step.cost)}</span>
               <span
                 className="px-2 py-0.5 rounded-full text-white"
                 style={{ backgroundColor: categoryColors[step.category], fontSize: '10px' }}
@@ -238,7 +240,7 @@ export const WorkPlanner: React.FC<WorkPlannerProps> = ({ steps, onUpdate }) => 
                 />
               </div>
               <div>
-                <label className="text-xs text-gray-500 block mb-1">Coût (€)</label>
+                <label className="text-xs text-gray-500 block mb-1">Coût ({currency.symbol})</label>
                 <input
                   type="number"
                   value={selectedStepData.cost}
@@ -331,7 +333,7 @@ export const WorkPlanner: React.FC<WorkPlannerProps> = ({ steps, onUpdate }) => 
                 />
               </div>
               <div>
-                <label className="text-sm text-gray-600 block mb-1">Coût (€)</label>
+                <label className="text-sm text-gray-600 block mb-1">Coût ({currency.symbol})</label>
                 <input
                   type="number"
                   value={newStep.cost}
